@@ -199,6 +199,7 @@ Fire("UNIT_SPELLCAST_STOP", "player", "craft1", 3915)
 Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "craft1", 3915)
 Tick(0.3)
 Eq(d.time.text, "4.0 / 6.0", "between items the time waits at 4.0")
+Eq(d.icon:IsShown(), true, "icon stays up between batch items")
 Eq(bar.fillTex.alpha, 0, "Blizzard fill stays hidden between items")
 CraftItem(2)
 bar.value = 1

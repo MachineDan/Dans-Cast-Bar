@@ -261,7 +261,10 @@ local function OnNewCast(d)
     d.icon:ClearAllPoints()
     d.icon:SetSize(size, size)
     d.icon:SetPoint("TOPRIGHT", d.bar, "TOPLEFT", -5, box and 0 or 3)
-    d.icon:SetTexture(cast.texture)
+    if d.iconTexture ~= cast.texture then
+        d.icon:SetTexture(cast.texture)
+        d.iconTexture = cast.texture
+    end
     d.lastName = nil
     -- timer: above the bar, unless the spell name is up there (bar locked to the player frame)
     d.time:ClearAllPoints()
@@ -350,7 +353,8 @@ local function Update(d, elapsed)
     end
 
     -- icon (skip when Blizzard shows its own, e.g. bar locked to the player frame)
-    if db.icon and live and cast.texture and not (bar.Icon and bar.Icon:IsShown()) then
+    -- during a batch the icon stays up between items (same item every time)
+    if db.icon and (live or left) and cast.texture and not (bar.Icon and bar.Icon:IsShown()) then
         d.icon:Show()
     else
         Hide(d.icon)
