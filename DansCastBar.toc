@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: Dan's Cast Bar
+## Notes: Adds Quartz-style extras to the default cast bar without changing its shape: total time left when crafting several items, spell icon, cast time, target name, latency, range colour, channel ticks and a GCD spark.
+## Author: Daniel
+## Version: 1.0.0
+## IconTexture: Interface\Icons\INV_Misc_PocketWatch_01
+## Category: Combat
+## SavedVariables: DansCastBarDB
+
+Core.lua
+Craft.lua
+Bar.lua
+Options.lua
