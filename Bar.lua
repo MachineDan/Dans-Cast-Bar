@@ -278,7 +278,8 @@ end
 local function NameText(d, craftItem, craftTotal)
     if not cast.text then return nil end
     local s = cast.text
-    if craftItem then s = string.format("%s %d/%d", s, craftItem, craftTotal) end
+    -- crafts left, this one included (Quartz style): 4, 3, 2, 1
+    if craftItem then s = string.format("%s (%d)", s, craftTotal - craftItem + 1) end
     if ns.DB().targetName and cast.target and not cast.isTradeSkill then
         local me = FullName("player")
         if cast.target ~= me and cast.target ~= select(2, FullName("player")) then

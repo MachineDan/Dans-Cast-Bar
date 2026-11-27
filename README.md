@@ -4,7 +4,7 @@ Quartz-style extras on the **default** player cast bar for WoW Forever. The bar 
 size and place (Edit Mode); everything is added on top of it, and every extra has its own checkbox.
 
 - **Crafting: one bar for the whole batch**: "Create 5" fills the bar once over all five items and
-  shows the time left for the whole batch (`0:42 / 0:56`) and which item you're on (`Linen Shirt 2/5`).
+  shows the time left for the whole batch (`0:42 / 0:56`) and how many crafts are left, the current one included (`Linen Shirt (3)`).
   Also works on the cast bar drawn over the professions window.
 - **Cast time**: time left / total above the bar (Blizzard's own cast time text is hidden
   while this is on).

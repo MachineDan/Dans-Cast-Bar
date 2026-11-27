@@ -186,7 +186,7 @@ CraftItem(1)
 bar.value = 0.5
 Tick(0)
 Eq(d.time.text, "5.5 / 6.0", "batch time left on item 1")
-Eq(bar.Text.text, "Linen Shirt 1/3", "batch counter in the name")
+Eq(bar.Text.text, "Linen Shirt (3)", "batch counter in the name")
 Eq(d.icon.texture, 135022, "crafting shows the made item's icon")
 Eq(d.time.point[1], "BOTTOM", "timer above the bar")
 Eq(bar.fillTex.alpha, 0, "Blizzard fill hidden while merging")
@@ -206,7 +206,7 @@ CraftItem(2)
 bar.value = 1
 Tick(0)
 Eq(d.time.text, "3.0 / 6.0", "item 2 halfway")
-Eq(bar.Text.text, "Linen Shirt 2/3", "counter item 2")
+Eq(bar.Text.text, "Linen Shirt (2)", "counter item 2")
 Eq(bar.Spark.point and math.floor(bar.Spark.point[4] + 0.5), math.floor(208 * 3 / 6 + 0.5), "spark follows the batch")
 bar.casting = nil
 Fire("UNIT_SPELLCAST_STOP", "player", "craft2", 3915)
@@ -215,6 +215,7 @@ CraftItem(3)
 bar.value = 1.5
 Tick(0)
 Eq(d.time.text, "0.5 / 6.0", "item 3")
+Eq(bar.Text.text, "Linen Shirt (1)", "last craft shows (1)")
 Fire("UNIT_SPELLCAST_STOP", "player", "craft3", 3915)
 Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "craft3", 3915)
 bar.casting = nil
@@ -298,7 +299,7 @@ bar.casting = nil
 Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "craft1", 3915)
 CraftItem(2)
 Tick(0)
-Eq(bar.Text.text, "Linen Shirt 2/6", "before reload 2/6")
+Eq(bar.Text.text, "Linen Shirt (5)", "before reload 2/6")
 -- logout writes the batch; a new copy of the addon loads with the same SavedVariables
 logoutFrame.scripts.OnEvent(logoutFrame, "PLAYER_LOGOUT")
 local saved = DansCastBarDB
@@ -321,7 +322,7 @@ BlizzStart(2, "Linen Shirt")
 bar.value = 1
 for _, f in ipairs(bar.hooks.OnUpdate or {}) do f(bar, 0) end
 local d2 = ns2.decorated[bar]
-Eq(bar.Text.text, "Linen Shirt 3/6", "after reload the batch continues at 3/6")
+Eq(bar.Text.text, "Linen Shirt (4)", "after reload the batch continues at 3/6")
 Eq(d2.time.text, "7.0 / 12.0", "after reload the whole-batch time is back")
 Eq(DansCastBarDB.batch, nil, "saved batch used once")
 state.recasts = 0

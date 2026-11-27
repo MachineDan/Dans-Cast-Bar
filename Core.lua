@@ -6,7 +6,7 @@ ns.TITLE = "Dan's Cast Bar"
 -- Every feature has its own checkbox. Order = order on the options page.
 ns.FEATURES = {
     { key = "merge", label = "Crafting: one bar for the whole batch",
-      desc = "When you create several items, the bar fills once over all of them and shows the time left for the whole batch and which item you're on (2/5)." },
+      desc = "When you create several items, the bar fills once over all of them and shows the time left for the whole batch and how many crafts are left, the current one included: (5), (4)... (1)." },
     { key = "castTime", label = "Cast time",
       desc = "Time left / total time above the bar (replaces Blizzard's own cast time text while it's on)." },
     { key = "icon", label = "Spell icon",
