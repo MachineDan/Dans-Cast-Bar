@@ -482,8 +482,12 @@ ns.OnLogin(function()
     Decorate(PlayerCastingBarFrame)
     Decorate(OverlayPlayerCastingBarFrame) -- used over the professions window when the bar is locked to the player frame
     if PlayerCastingBarFrame then CreateGCD(PlayerCastingBarFrame) end
-    -- a cast already running at /reload
-    if UnitCastingInfo("player") then OnCastStart("UNIT_SPELLCAST_START") end
+    -- a cast already running at /reload (and the batch it belongs to)
+    ns.Craft.Restore()
+    if UnitCastingInfo("player") then
+        local _, _, _, _, _, _, castGUID, _, spellID = UnitCastingInfo("player")
+        OnCastStart("UNIT_SPELLCAST_START", Plain(castGUID) and castGUID or nil, Plain(spellID) and spellID or nil)
+    end
 end)
 
 -- /dcb debug: print and keep a snapshot in SavedVariables

@@ -35,6 +35,46 @@ function Craft.End(why)
     batch = nil
 end
 
+-- /reload in the middle of a batch: the batch is saved at logout and picked up again at login,
+-- with the item count corrected from the game's own count of crafts still to go.
+local RESTORE_WINDOW = 120 -- seconds a saved batch stays valid (GetTime keeps running across a /reload)
+
+local saver = CreateFrame("Frame")
+saver:RegisterEvent("PLAYER_LOGOUT")
+saver:SetScript("OnEvent", function()
+    local db = ns.DB()
+    if batch and batch.done < batch.total then
+        db.batch = { spellID = batch.spellID, total = batch.total, done = batch.done,
+                     duration = batch.duration, casting = batch.casting, savedAt = GetTime() }
+    else
+        db.batch = nil
+    end
+end)
+
+function Craft.Restore()
+    local db = ns.DB()
+    local saved = db.batch
+    db.batch = nil
+    if type(saved) ~= "table" or type(saved.savedAt) ~= "number" or type(saved.total) ~= "number" then return end
+    local now = GetTime()
+    if now < saved.savedAt or now - saved.savedAt > RESTORE_WINDOW then return end
+    local _, _, _, _, _, isTradeSkill, _, _, spellID = UnitCastingInfo("player")
+    local castingIt = Plain(spellID) and spellID == saved.spellID and isTradeSkill
+    local done = saved.done
+    local rr = RemainingRecasts()
+    if castingIt then
+        -- a craft finished during the loading screen still counts
+        if rr then done = math.max(done, saved.total - rr - 1) end
+        if saved.casting == false then done = math.max(done, saved.done) end
+    end
+    done = math.max(0, math.min(done, saved.total - 1))
+    batch = { spellID = saved.spellID, total = saved.total, done = done, duration = saved.duration,
+              casting = false, lastEnd = now }
+    -- a batch that isn't being cast any more is dropped by Active() after GAP seconds
+    ns.Log(string.format("batch restored after reload %d/%d (recasts=%s, casting=%s)",
+        done + 1, saved.total, tostring(rr), tostring(castingIt and true or false)))
+end
+
 -- every player cast start (not channels)
 function Craft.OnCastStart(spellID, castGUID, isTradeSkill, duration)
     if not isTradeSkill then

@@ -86,10 +86,11 @@ OverlayPlayerCastingBarFrame = MakeBar("OverlayPlayerCastingBarFrame")
 local bar = PlayerCastingBarFrame
 
 -- load the addon; Core's event frame is the first frame it creates
-local ns, coreFrame = {}, nil
+local ns, coreFrame, logoutFrame = {}, nil, nil
 do
     local orig = CreateFrame
-    CreateFrame = function(kind) local f = orig(kind) if not coreFrame then coreFrame = f end return f end
+    local n = 0
+    CreateFrame = function(kind) local f = orig(kind) n = n + 1 if n == 1 then coreFrame = f elseif n == 2 then logoutFrame = f end return f end
     for _, f in ipairs({ "Core.lua", "Craft.lua", "Bar.lua", "Options.lua" }) do assert(loadfile(f))("DansCastBar", ns) end
     CreateFrame = orig
 end
@@ -286,6 +287,46 @@ Tick(0)
 Eq(d.time.point[1], "TOP", "timer below the bar when the name is above")
 bar.look = nil
 bar.casting = nil
+
+-- 7c. /reload in the middle of a batch of 6 (item 2 casting)
+db.merge = true
+Fire("UNIT_SPELLCAST_INTERRUPTED", "player", "craft2", 3915)
+now = now + 10
+C_TradeSkillUI.CraftRecipe(3915, 6)
+CraftItem(1)
+bar.casting = nil
+Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "craft1", 3915)
+CraftItem(2)
+Tick(0)
+Eq(bar.Text.text, "Linen Shirt 2/6", "before reload 2/6")
+-- logout writes the batch; a new copy of the addon loads with the same SavedVariables
+logoutFrame.scripts.OnEvent(logoutFrame, "PLAYER_LOGOUT")
+local saved = DansCastBarDB
+now = now + 3            -- loading screen; item 2 finished, item 3 is being cast
+state.recasts = 3        -- items 4, 5, 6 still to go
+castInfo = { "Linen Shirt", "Linen Shirt", 132882, now * 1000, (now + 2) * 1000, true, "craft3", false, 3915 }
+local ns2, core2 = {}, nil
+do
+    local orig = CreateFrame
+    local n = 0
+    CreateFrame = function(kind) local f = orig(kind) n = n + 1 if n == 1 then core2 = f end return f end
+    for _, f in ipairs({ "Core.lua", "Craft.lua", "Bar.lua", "Options.lua" }) do assert(loadfile(f))("DansCastBar", ns2) end
+    CreateFrame = orig
+end
+bar.hooks.OnUpdate = nil
+bar.hooks.OnHide = nil
+DansCastBarDB = saved
+core2.scripts.OnEvent(core2, "PLAYER_LOGIN")
+BlizzStart(2, "Linen Shirt")
+bar.value = 1
+for _, f in ipairs(bar.hooks.OnUpdate or {}) do f(bar, 0) end
+local d2 = ns2.decorated[bar]
+Eq(bar.Text.text, "Linen Shirt 3/6", "after reload the batch continues at 3/6")
+Eq(d2.time.text, "7.0 / 12.0", "after reload the whole-batch time is back")
+Eq(DansCastBarDB.batch, nil, "saved batch used once")
+state.recasts = 0
+bar.casting = nil
+d = d2
 
 -- 8. edit mode hides everything -----------------------------------------------------------------------
 bar.isInEditMode = true
