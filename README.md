@@ -6,9 +6,9 @@ size and place (Edit Mode); everything is added on top of it, and every extra ha
 - **Crafting: one bar for the whole batch**: "Create 5" fills the bar once over all five items and
   shows the time left for the whole batch (`0:42 / 0:56`) and which item you're on (`Linen Shirt 2/5`).
   Also works on the cast bar drawn over the professions window.
-- **Cast time**: time left / total on the right of the bar (Blizzard's own cast time text is hidden
+- **Cast time**: time left / total above the bar (Blizzard's own cast time text is hidden
   while this is on).
-- **Spell icon** on the left of the bar.
+- **Spell icon** on the left of the bar (the made item's icon when crafting).
 - **Target name**: `Spell -> Target`.
 - **Latency**: a red part at the end of the bar for your lag.
 - **Range colour**: the bar turns red while your target is out of range.

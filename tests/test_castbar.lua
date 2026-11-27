@@ -60,7 +60,9 @@ C_Spell = { GetSpellName = function(id) return ({ [689] = "Drain Life" })[id] en
             GetSpellCooldown = function() return nil end }
 C_Texture = { GetAtlasInfo = function() return { file = 123, leftTexCoord = 0.1, rightTexCoord = 0.5, topTexCoord = 0, bottomTexCoord = 1 } end }
 state = { inRange = true, recasts = 0 }
-C_TradeSkillUI = { CraftRecipe = function() end, GetRemainingRecasts = function() return state.recasts end }
+C_TradeSkillUI = { CraftRecipe = function() end, GetRemainingRecasts = function() return state.recasts end,
+    GetRecipeOutputItemData = function(id) if id == 3915 then return { icon = 1, itemID = 2576 } end end }
+C_Item = { GetItemIconByID = function(id) return id == 2576 and 135022 or nil end }
 UnitExists = function(u) return u == "target" or u == "player" end
 UnitName = function(u) if u == "target" then return "Hogger" end if u == "player" then return "Dan", "Lamachine" end end
 local castInfo, channelInfo
@@ -184,6 +186,8 @@ bar.value = 0.5
 Tick(0)
 Eq(d.time.text, "5.5 / 6.0", "batch time left on item 1")
 Eq(bar.Text.text, "Linen Shirt 1/3", "batch counter in the name")
+Eq(d.icon.texture, 135022, "crafting shows the made item's icon")
+Eq(d.time.point[1], "BOTTOM", "timer above the bar")
 Eq(bar.fillTex.alpha, 0, "Blizzard fill hidden while merging")
 Eq(d.fill:IsShown(), true, "batch fill shown")
 Eq(math.floor(d.fill.w + 0.5), math.floor(208 * 0.5 / 6 + 0.5), "batch fill width")
@@ -273,6 +277,14 @@ Tick(0)
 Eq(d.time.text, "1.5 / 2.0", "merge off: per-item time")
 Eq(bar.Text.text, "Linen Shirt", "merge off: no counter")
 db.merge = true
+
+-- 7b. bar locked to the player frame: name above, timer below
+bar.look = "UNITFRAME"
+CraftItem(2)
+Tick(0)
+Eq(d.time.point[1], "TOP", "timer below the bar when the name is above")
+bar.look = nil
+bar.casting = nil
 
 -- 8. edit mode hides everything -----------------------------------------------------------------------
 bar.isInEditMode = true

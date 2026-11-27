@@ -64,6 +64,31 @@ local function SpellTicks(spellID, name)
     return 0
 end
 
+-- icon of the item a recipe makes (the cast itself only has the profession's icon)
+local craftIcons = {}
+local function CraftIcon(recipeID)
+    if not Plain(recipeID) or not C_TradeSkillUI then return nil end
+    if craftIcons[recipeID] then return craftIcons[recipeID] end
+    local icon
+    if C_TradeSkillUI.GetRecipeOutputItemData then
+        local ok, out = pcall(C_TradeSkillUI.GetRecipeOutputItemData, recipeID)
+        if ok and type(out) == "table" then
+            if out.itemID and C_Item and C_Item.GetItemIconByID then
+                local ok2, i = pcall(C_Item.GetItemIconByID, out.itemID)
+                if ok2 and Plain(i) then icon = i end
+            end
+            icon = icon or (Plain(out.icon) and out.icon or nil)
+        end
+    end
+    if not icon and C_TradeSkillUI.GetRecipeInfo then
+        local ok, info = pcall(C_TradeSkillUI.GetRecipeInfo, recipeID)
+        if ok and type(info) == "table" and Plain(info.icon) then icon = info.icon end
+    end
+    craftIcons[recipeID] = icon
+    return icon
+end
+ns.CraftIcon = CraftIcon
+
 local function ReadCast(isChannel)
     local name, text, texture, startMS, endMS, isTradeSkill, castGUID, spellID
     if isChannel then
@@ -87,6 +112,7 @@ local function OnCastStart(event, castGUID, spellID)
     cast.text = Plain(text) and text or name
     cast.texture = Plain(texture) and texture or nil
     cast.isTradeSkill = isTradeSkill and true or false
+    if cast.isTradeSkill then cast.texture = CraftIcon(spellID) or cast.texture end
     cast.duration = endT - startT
     cast.ticks = isChannel and SpellTicks(spellID, name) or 0
     cast.lag, cast.target, cast.rangeUnit = nil, nil, nil
@@ -146,8 +172,8 @@ local function CreateGCD(bar)
         return
     end
     gcd:SetFrameStrata("HIGH")
-    gcd:SetPoint("BOTTOMLEFT", bar, "TOPLEFT", 0, 3)
-    gcd:SetPoint("BOTTOMRIGHT", bar, "TOPRIGHT", 0, 3)
+    gcd:SetPoint("LEFT", bar, "TOPLEFT", 0, 1)
+    gcd:SetPoint("RIGHT", bar, "TOPRIGHT", 0, 1)
     gcd:SetHeight(6)
     gcd:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8")
     gcd:SetStatusBarColor(1, 1, 1, 0)
@@ -224,6 +250,7 @@ local function LayoutTicks(d, n)
 end
 
 local function OnNewCast(d)
+    local bar = d.bar
     d.seq = cast.seq
     SetTint(d, false)
     d.rangeWait = 0
@@ -236,6 +263,13 @@ local function OnNewCast(d)
     d.icon:SetPoint("TOPRIGHT", d.bar, "TOPLEFT", -5, box and 0 or 3)
     d.icon:SetTexture(cast.texture)
     d.lastName = nil
+    -- timer: above the bar, unless the spell name is up there (bar locked to the player frame)
+    d.time:ClearAllPoints()
+    if bar.look == "UNITFRAME" and bar.Text and bar.Text:IsShown() then
+        d.time:SetPoint("TOP", bar, "BOTTOM", 0, -4)
+    else
+        d.time:SetPoint("BOTTOM", bar, "TOP", 0, 5)
+    end
 end
 
 local function NameText(d, craftItem, craftTotal)
@@ -366,8 +400,8 @@ local function Decorate(bar)
     decorated[bar] = d
     d.frame = CreateFrame("Frame", nil, bar)
     d.frame:SetAllPoints(bar)
-    d.time = d.frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    d.time:SetPoint("LEFT", bar, "RIGHT", 8, 0)
+    d.time = d.frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    d.time:SetPoint("BOTTOM", bar, "TOP", 0, 5)
     d.time:Hide()
     d.icon = d.frame:CreateTexture(nil, "ARTWORK")
     d.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
