@@ -325,7 +325,8 @@ local function Update(d, elapsed)
 
     -- name text (batch counter, target name); only on bars that show their name
     if bar.Text and bar.Text:IsShown() and live then
-        local want = NameText(d, left and item, items)
+        -- no "(1)" counter on a single craft
+        local want = NameText(d, left and items and items > 1 and item, items)
         if want then
             local cur = bar.Text:GetText()
             -- only replace Blizzard's spell name (or our own earlier text), never "Interrupted" etc.

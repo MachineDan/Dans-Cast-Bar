@@ -120,14 +120,13 @@ function Craft.OnFailed(castGUID, event)
     if batch and castGUID == batch.castGUID then Craft.End(event) end
 end
 
--- The batch being shown, or nil. Only batches of 2+ items are merged.
+-- The batch being shown, or nil. A single craft counts too, so it gets the same crafting bar.
 function Craft.Active()
     if not batch then return nil end
     if not batch.casting and GetTime() - batch.lastEnd > GAP then
         Craft.End("gap")
         return nil
     end
-    if batch.total < 2 then return nil end
     return batch
 end
 

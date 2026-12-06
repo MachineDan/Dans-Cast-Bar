@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Single crafts use the crafting bar too.** Creating one item now shows the same bar as a batch (crafting fill, time above, item icon), without a (1) counter, instead of the plain cast bar.
+
 ## 1.0.0 (2026-11-27)
 
 First release of **Dan's Cast Bar**: Quartz-style extras on WoW Forever's own cast bar, without changing its look.

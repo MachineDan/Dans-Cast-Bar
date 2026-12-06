@@ -262,14 +262,16 @@ Fire("UNIT_SPELLCAST_INTERRUPTED", "player", "craft1", 3915)
 state.recasts = 0
 bar:Hide()
 
--- 7. single craft = normal cast, merge off = normal cast -------------------------------------------
+-- 7. single craft = same crafting bar (no counter), merge off = normal cast -------------------------
 now = now + 10
 C_TradeSkillUI.CraftRecipe(3915, 1)
 CraftItem(1)
 bar.value = 0.5
 Tick(0)
 Eq(d.time.text, "1.5 / 2.0", "single craft shows the normal time")
-Eq(bar.fillTex.alpha, 1, "single craft keeps Blizzard's fill")
+Eq(bar.fillTex.alpha, 0, "single craft uses the crafting fill like a batch")
+Eq(d.fill.shown, true, "single craft draws our fill")
+Eq(bar.Text.text, "Linen Shirt", "single craft: no (1) counter")
 bar.casting = nil
 Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "craft1", 3915)
 db.merge = false
