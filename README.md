@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="media/dans-cast-bar-logo.webp" alt="Dan's Cast Bar logo" width="320">
-</p>
-
 # Dan's Cast Bar
 
 Quartz-style extras for WoW Forever's own cast bar: see how long your whole crafting queue will take,
