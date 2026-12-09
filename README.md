@@ -31,7 +31,7 @@ you like and turn off the rest.
    (not the "Source code" downloads, and not **Code → Download ZIP**).
 2. Open the zip and drag the **`DansCastBar`** folder inside it into your AddOns folder, for example
    `World of Warcraft\_forever_\Interface\AddOns\`. You should end up with `AddOns\DansCastBar\DansCastBar.toc`.
-3. Type `/reload` in game, or restart it.
+3. Restart the game.
 
 Or install it through the CurseForge app, which does all of this for you.
 
